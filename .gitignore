@@ -1,0 +1,34 @@
+# Fichiers temporaires de compilation LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.nav
+*.snm
+*.vrb
+*.bcf
+*.blg
+*.run.xml
+*.idx
+*.ind
+*.ilg
+*.nlo
+*.nls
+*.nlg
+
+# Sorties de compilation (les figures PDF restent versionnées)
+/main.pdf
+/build/
+
+# Fichiers locaux macOS et sauvegardes des éditeurs
+.DS_Store
+._*
+*~
+*.swp
+*.swo

@@ -1,0 +1,31 @@
+\documentclass{rapportECL}
+\usepackage{lipsum}
+\title{Rapport ECL - Template} %Titre du fichier
+
+\begin{document}
+
+% Commande pour mettre en évidence les résultats numériques
+\newcommand{\result}[1]{\colorbox{red!15}{$\displaystyle #1$}}
+
+%----------- Informations du rapport ---------
+
+\titre{Projet Telecom}
+\UE{Telecommunications}
+
+\enseignant{Siqi \textsc{WANG}}
+\eleves{ Léo \textsc{Dupuy} \\ Benoit \textsc{Lavieville}  \\ Rémy \textsc{Schaaf}}
+
+%----------- Initialisation -------------------
+
+\fairemarges
+\fairepagedegarde
+\tabledematieres
+
+%------------ Corps du rapport ----------------
+
+\input{sections/introduction}
+\input{sections/chaine_tx_rx}
+\input{sections/perturbateurs}
+\input{sections/amplificateur}
+
+\end{document}

@@ -1,0 +1,70 @@
+\section{Conception d'une chaîne TX/RX}
+\textbf{Objectif :}
+Concevoir une chaîne simple complet et comparer les performance des différentes modulations.
+
+
+\subsection{BPSK}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Captures/bpsk.png}
+    \caption{Chaîne complète TX/RX d'une modulation BPSK}
+    \label{fig:Chaine BPSK}
+\end{figure}
+NB : \textit{Dans cette capture, on peux voir un module de bruit gaussien. Les résultats présentés dans cette section sont issue de tests réalisés sans module de bruit gaussien. 
+}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Captures/BPSK_Spectre_NN.pdf}
+    \caption{Spectre de la modulation BPSK sans bruit}
+    \label{fig:Spectre BPSK NN}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Captures/BPSK_Constellation_NN.pdf}
+    \caption{Visualisation de la constellation d'une modulation BPSK sans bruit}
+    \label{fig:Constellation BPSK NN}
+\end{figure}
+
+\subsection{QPSK}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Captures/QPSK.png}
+    \caption{Chaîne complète TX/RX d'une modulation QPSK avec bruit}
+    \label{fig:Chaine QPSK}
+\end{figure}
+NB : \textit{Dans cette capture, on peux voir un module de bruit gaussien. Les résultats présentés dans cette section sont issue de tests réalisés sans module de bruit gaussien. 
+}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Captures/QPSK_Spectre_NN.pdf}
+    \caption{Spectre de la modulation QPSK sans bruit}
+    \label{fig:Spectre QPSK Sans bruit}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Captures/QPSK_Constrellation_NN.pdf}
+    \caption{Visualisation de la constellation d'une modulation QPSK sans bruit}
+    \label{fig:Constellation QPSK Sans Bruit}
+\end{figure}
+
+\subsection{16-QAM}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Captures/16QAM_Spectre_NN.pdf}
+    \caption{Spectre de la modulation 16-QAM sans bruit}
+    \label{fig:SPectre 16QAM NN}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Captures/16QAM_Constellation_NN.pdf}
+    \caption{Visualisation de la constellation d'une modulation 16-QAM sans bruit}
+    \label{fig:Constellation 16QAM NN}
+\end{figure}
+
