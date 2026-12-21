@@ -1,8 +1,3 @@
-\section{Conception d'une chaîne TX/RX}
-\textbf{Objectif :}
-Concevoir une chaîne simple complet et comparer les performance des différentes modulations.
-
-
 \subsection{BPSK}
 
 \begin{figure}[H]
@@ -13,6 +8,53 @@ Concevoir une chaîne simple complet et comparer les performance des différente
 \end{figure}
 NB : \textit{Dans cette capture, on peux voir un module de bruit gaussien. Les résultats présentés dans cette section sont issue de tests réalisés sans module de bruit gaussien. 
 }
+
+\subsubsection{Génération des données et modulation} 
+Les données binaires sont générées à l’aide d’un générateur de Bernoulli équiprobable. Le débit binaire a été fixé à 100 kbit/s, correspondant à une durée binaire de :
+\[
+T_b=\frac{1}{R_b}=10\,\mu s
+\]
+La modulation BPSK associe chaque bit à un symbole parmi deux valeurs possibles, \(+1\) et \(-1\), présentant un déphasage de 180°. Chaque symbole transportant un seul bit, le débit symbole est égal au débit binaire, soit 100 kbaud.
+
+
+\subsubsection{Filtrage et mise en forme du signal}
+Un filtre en racine de cosinus surélevé (RRC) est utilisé à l’émission afin de limiter l’occupation spectrale du signal. Un second filtre RRC, adapté au premier, est placé en réception afin de minimiser les interférences entre symboles (IES) aux instants de décision.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Paramètres du filtre RRC pour modulation BPSK.}
+  \label{tab:parametres_chaine}
+  \begin{tabular}{l r}
+    \toprule
+    {Paramètre} & {Valeur} \\
+    \midrule
+    Débit binaire                      & \SI{100}{\kilo\bit\per\second} \\
+    Débit symbole                      & \SI{100}{\kilo Bd} \\
+    Facteur de suréchantillonnage      & \num{8} \\
+    Fréquence d'échantillonnage        & \SI{800}{\kilo\hertz} \\
+    Facteur de roll-off                & \num{0.35} \\
+    Longueur de chaque filtre          & \SI{10}{symboles} \\
+    Gain des filtres                   & \num{1} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+La largeur de bande théorique du signal en bande de base, en représentation bilatérale, est donnée par :
+\[
+B=(1+\alpha)R_s
+\]
+\[
+B=(1+0,35)\times100\,000
+=\boxed{135\ \text{kHz}}
+\]
+
+\subsubsection{Réception et calcul du TEB}
+Après filtrage et décimation, le signal est démodulé par un démodulateur BPSK à décision dure. Le taux d’erreur binaire (TEB) est obtenu en comparant les bits émis aux bits reçus.
+
+Les deux filtres introduisent chacun un retard de cinq symboles. Un retard total de dix bits, soit 100 µs, est donc compensé dans le bloc Error Rate Calculation afin de garantir l’alignement des séquences.
+\[
+TEB=\frac{N_{\text{bits erronés}}}{N_{\text{bits comparés}}}
+\]
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{Captures/BPSK_Spectre_NN.pdf}
@@ -27,6 +69,29 @@ NB : \textit{Dans cette capture, on peux voir un module de bruit gaussien. Les r
     \label{fig:Constellation BPSK NN}
 \end{figure}
 
+\subsubsection{Résultats et validation} 
+L’observation de la constellation en sortie du filtre de réception met en évidence deux groupes de points concentrés autour des coordonnées \((-1,0)\) et \((+1,0)\), conformément à la constellation théorique de la modulation BPSK.
+
+L’analyse de la densité spectrale de puissance en sortie du filtre d’émission permet également d’observer un spectre centré sur 0 Hz et de caractériser l’effet de la mise en forme du signal.
+
+Une simulation de 10 secondes a permis d’obtenir les résultats suivants :
+\begin{table}[htbp]
+  \centering
+  \caption{Résultat de la mesure du TEB d'une modulation BPSK sans bruit.}
+  \label{tab:teb}
+  \begin{tabular}{l r}
+    \toprule
+    {Grandeur} & {Résultat} \\
+    \midrule
+    Nombre de bits comparés & $\approx \num{1000000}$ \\
+    Nombre de bits erronés  & \num{0} \\
+    TEB mesuré              & \num{0} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+L’absence d’erreur sur l’ensemble des bits comparés permet de valider le fonctionnement de la chaîne de transmission dans les conditions idéales étudiées. Cette architecture nous donne une référence pour la suite du projet, permettra ainsi de mesurer l’influence d’un bruit blanc gaussien sur les performances de la transmission.
+
 \subsection{QPSK}
 
 \begin{figure}[H]
@@ -37,6 +102,77 @@ NB : \textit{Dans cette capture, on peux voir un module de bruit gaussien. Les r
 \end{figure}
 NB : \textit{Dans cette capture, on peux voir un module de bruit gaussien. Les résultats présentés dans cette section sont issue de tests réalisés sans module de bruit gaussien. 
 }
+
+\subsubsection{Génération des données et modulation}
+Les données binaires sont générées à l’aide du même générateur de Bernoulli équiprobable, avec un débit binaire fixé à 100 kbit/s. Contrairement à la modulation BPSK, la modulation QPSK possède quatre états de phase distincts, espacés de 90°. Chaque symbole transporte donc deux bits d’information.
+
+Le nombre de bits par symbole est donné par :
+\[
+k=\log_2(M)=\log_2(4)=2
+\]
+Le débit symbole est ainsi réduit de moitié par rapport à la modulation BPSK :
+\[
+R_s=\frac{R_b}{\log_2(M)}
+=\frac{100\,000}{2}
+=\boxed{50\ \text{kbaud}}
+\]
+La durée d’un symbole devient alors :
+\[
+T_s=\frac{1}{R_s}=20\,\mu s
+\]
+Un codage de Gray est utilisé afin que deux symboles adjacents ne diffèrent que d’un seul bit, permettant ainsi de limiter le nombre d’erreurs binaires lors d’une mauvaise décision entre symboles voisins. Un déphasage initial de \(\pi/4\) est également appliqué afin de répartir les quatre symboles symétriquement dans le plan complexe.
+
+\subsubsection{Filtrage et mise en forme du signal}
+La structure de filtrage utilisée pour la modulation BPSK est conservée. Deux filtres en racine de cosinus surélevé (RRC) sont placés respectivement à l’émission et à la réception.
+
+La diminution du débit symbole entraîne une réduction de la fréquence d’échantillonnage, le facteur de suréchantillonnage restant identique.
+\[
+F_e=8R_s=8\times50\,000
+=\boxed{400\ \text{kHz}}
+\]
+
+\begin{table}[htbp]
+  \centering
+  \caption{Paramètres du filtre RRC pour modulation QPSK.}
+  \label{tab:parametres_chaine_qpsk}
+  \begin{tabular}{l r}
+    \toprule
+    {Paramètre} & {Valeur} \\
+    \midrule
+    Débit binaire                      & \SI{100}{\kilo\bit\per\second} \\
+    Nombre de bits par symbole         & \num{2} \\
+    Débit symbole                      & \SI{50}{\kilo Bd} \\
+    Durée symbole                      & \SI{20}{\micro\second} \\
+    Facteur de suréchantillonnage      & \num{8} \\
+    Fréquence d'échantillonnage        & \SI{400}{\kilo\hertz} \\
+    Facteur de roll-off                & \num{0.35} \\
+    Longueur de chaque filtre          & 10 symboles \\
+    Gain des filtres                   & \num{1} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La largeur de bande théorique du signal en représentation bilatérale est donnée par :
+\[
+B=(1+\alpha)R_s
+\]
+\[
+B=(1+0,35)\times50\,000
+=\boxed{67,5\ \text{kHz}}
+\]
+La modulation QPSK permet ainsi de réduire de moitié l’occupation spectrale théorique par rapport à la modulation BPSK, tout en conservant le même débit binaire.
+
+\subsubsection{Réception et calcul du TEB}
+Après filtrage et décimation, le signal est démodulé à l’aide d’un démodulateur QPSK à décision dure. Chaque symbole reçu est associé à l’un des quatre points de la constellation afin de retrouver les deux bits initialement transmis.
+
+Les deux filtres introduisent un retard total de dix symboles. Chaque symbole transportant désormais deux bits, le retard à compenser dans le bloc Error Rate Calculation devient :
+\[
+D_{\text{bits}}=D_{\text{symboles}}\times\log_2(M)
+\]
+\[
+D_{\text{bits}}=10\times2=\boxed{20\ \text{bits}}
+\]
+Ce retard correspond à une durée de 200 µs. Sa compensation permet d’assurer l’alignement des séquences binaires émises et reçues lors du calcul du TEB.
 
 \begin{figure}[H]
     \centering
@@ -52,7 +188,118 @@ NB : \textit{Dans cette capture, on peux voir un module de bruit gaussien. Les r
     \label{fig:Constellation QPSK Sans Bruit}
 \end{figure}
 
+\subsubsection{Résultats et validation}
+L’observation de la constellation en sortie du filtre de réception met en évidence quatre groupes de points répartis symétriquement dans le plan complexe, conformément à la constellation théorique de la QPSK.
+
+Les coordonnées théoriques des symboles, pour une puissance moyenne normalisée à 1, sont :
+\[
+(I,Q)=\left(\pm\frac{1}{\sqrt{2}},\pm\frac{1}{\sqrt{2}}\right)
+\]
+Soit approximativement \((\pm0,707\,;\,\pm0,707)\).
+
+L’analyse de la densité spectrale de puissance en sortie du filtre d’émission permet d’étudier la réduction de l’occupation spectrale du signal. Le spectre reste centré sur 0 Hz, avec des limites théoriques situées à ±33,75 kHz.
+
+Une simulation de 10 secondes a permis d’obtenir les résultats suivants :
+\begin{table}[htbp]
+  \centering
+  \caption{Résultat de la mesure du TEB d'une modulation QPSK sans bruit.}
+  \label{tab:teb}
+  \begin{tabular}{l r}
+    \toprule
+    {Grandeur} & {Résultat} \\
+    \midrule
+    Nombre de bits comparés & $\approx \num{1000000}$ \\
+    Nombre de bits erronés  & \num{0} \\
+    TEB mesuré              & \num{0} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+L’absence d’erreur sur l’ensemble des bits comparés permet de valider le fonctionnement de la chaîne QPSK en l’absence de bruit.
+
 \subsection{16-QAM}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Captures/16QAM.pdf}
+    \caption{Chaîne complète TX/RX d'une modulation 16-QAM avec bruit}
+    \label{fig:placeholder}
+\end{figure}
+NB : \textit{Dans cette capture, on peux voir un module de bruit gaussien. Les résultats présentés dans cette section sont issue de tests réalisés sans module de bruit gaussien. 
+}
+
+\subsubsection{Génération des données et modulation}
+Les données binaires sont toujours générées à l’aide du même générateur de Bernoulli équiprobable que pour les modulations précédentes.
+
+La modulation 16-QAM repose sur une constellation composée de seize symboles distincts, répartis selon une grille de quatre niveaux d’amplitude sur chacune des composantes en phase (I) et en quadrature (Q).
+
+Le nombre de bits transportés par symbole est donné par :
+\[
+k=\log_2(M)=\log_2(16)=4
+\]
+Le débit symbole est ainsi défini par :
+\[
+R_s=\frac{R_b}{\log_2(M)}
+=\frac{100\,000}{4}
+=\boxed{25\ \text{kbaud}}
+\]
+La durée d’un symbole devient alors :
+\[
+T_s=\frac{1}{R_s}=40\,\mu s
+\]
+On continue à utiliser un codage de Gray afin de limiter le nombre d’erreurs binaires lors d’une mauvaise décision entre deux symboles adjacents.
+
+\subsubsection{Filtrage et mise en forme du signal}
+La structure de filtrage utilisée précédemment est conservée. Deux filtres en racine de cosinus surélevé (RRC) assurent respectivement la mise en forme du signal à l’émission et le filtrage adapté à la réception.
+
+Le facteur de suréchantillonnage étant maintenu à huit échantillons par symbole, la fréquence d’échantillonnage devient :
+\[
+F_e=8R_s=8\times25\,000
+=\boxed{200\ \text{kHz}}
+\]
+
+\begin{table}[htbp]
+  \centering
+  \caption{Paramètres du filtre RRC pour la modulation 16-QAM.}
+  \label{tab:parametres_chaine_16qam}
+  \begin{tabular}{l r}
+    \toprule
+    {Paramètre} & {Valeur} \\
+    \midrule
+    Débit binaire                      & \SI{100}{\kilo\bit\per\second} \\
+    Nombre de bits par symbole         & \num{4} \\
+    Débit symbole                      & \SI{25}{\kilo Bd} \\
+    Durée symbole                      & \SI{40}{\micro\second} \\
+    Facteur de suréchantillonnage      & \num{8} \\
+    Fréquence d'échantillonnage        & \SI{200}{\kilo\hertz} \\
+    Facteur de roll-off                & \num{0.35} \\
+    Longueur de chaque filtre          & 10 symboles \\
+    Gain des filtres                   & \num{1} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La largeur de bande théorique du signal en représentation bilatérale est donnée par :
+\[
+B=(1+\alpha)R_s
+\]
+\[
+B=(1+0,35)\times25\,000
+=\boxed{33,75\ \text{kHz}}
+\]
+Le spectre théorique du signal s’étend ainsi de -16,875 kHz à +16,875 kHz.
+
+\subsubsection{Réception et calcul du TEB}
+Après filtrage et décimation, le signal est démodulé à l’aide d’un démodulateur 16-QAM à décision dure. Le récepteur détermine le symbole de référence le plus proche du symbole reçu dans le plan complexe, puis restitue les quatre bits associés selon le codage de Gray utilisé à l’émission.
+
+Les deux filtres introduisent un retard total de dix symboles. Chaque symbole transportant désormais quatre bits, le retard à compenser dans le bloc Error Rate Calculation devient :
+\[
+D_{\text{bits}}=D_{\text{symboles}}\times\log_2(M)
+\]
+\[
+D_{\text{bits}}=10\times4=\boxed{40\ \text{bits}}
+\]
+Ce retard correspond à une durée de 400 µs. Sa compensation permet d’assurer l’alignement des séquences binaires émises et reçues lors du calcul du taux d’erreur binaire.
+
 
 \begin{figure}[H]
     \centering
@@ -68,3 +315,47 @@ NB : \textit{Dans cette capture, on peux voir un module de bruit gaussien. Les r
     \label{fig:Constellation 16QAM NN}
 \end{figure}
 
+\subsubsection{Résultats et validation}
+En l’absence de bruit, la constellation en sortie du filtre de réception présente seize groupes de points répartis symétriquement dans le plan complexe.
+
+Avant normalisation, les composantes en phase et en quadrature prennent chacune quatre valeurs possibles :
+\[
+I,Q\in\{-3,-1,+1,+3\}
+\]
+La puissance moyenne des symboles avant normalisation vaut :
+\[
+P_{\text{moy}}=\mathbb{E}[I^2+Q^2]=10
+\]
+Afin d’obtenir une puissance moyenne unitaire, les amplitudes sont divisées par \(\sqrt{10}\). Les coordonnées théoriques des points de constellation deviennent alors :
+\[
+I,Q\in\left\{
+\frac{-3}{\sqrt{10}},
+\frac{-1}{\sqrt{10}},
+\frac{1}{\sqrt{10}},
+\frac{3}{\sqrt{10}}
+\right\}
+\]
+Soit approximativement :
+\[
+I,Q\in\{-0,949\,;\,-0,316\,;\,0,316\,;\,0,949\}
+\]
+
+
+Pour une simulation de 10 secondes, les résultats attendus sont les suivants :
+\begin{table}[htbp]
+  \centering
+  \caption{Résultat de la mesure du TEB d'une modulation 16-QAM sans bruit.}
+  \label{tab:teb}
+  \begin{tabular}{l r}
+    \toprule
+    {Grandeur} & {Résultat} \\
+    \midrule
+    Nombre de bits comparés & $\approx \num{1000000}$ \\
+    Nombre de bits erronés  & \num{0} \\
+    TEB mesuré              & \num{0} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+L’obtention d’un TEB nul permettra de valider le fonctionnement de la chaîne de transmission 16-QAM dans des conditions idéales, avant l’introduction d’un bruit blanc.
