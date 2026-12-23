@@ -1,6 +1,10 @@
 \section{Ajout de perturbateurs dans la chaîne}
 
-\subsection{BPSK}
+Dans cette partie, nous étudions l'impact du bruit gaussien sur la chaîne de transmission. Pour cela, nous ajoutons un bloc de bruit blanc gaussien additif (AWGN), déjà visible dans les captures précédentes. Une analyse globale permet d'éviter les répétitions avec les parties précédentes. Les spectres et les constellations sont présentés pour un SNR de 10 ; les courbes de TEB sont obtenues en faisant varier le SNR.
+
+\subsection{Présentation des résultats}
+
+\subsubsection{BPSK}
 
 \begin{figure}[H]
     \centering
@@ -18,12 +22,12 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\linewidth]{Captures/BPSK_TEBvsSNR.png}
-    \caption{Courbe de TEB vs SNR pour la modulation BPSK}
+    \includegraphics[width=0.9\linewidth]{Captures/BPSK_TEBvsSNR_WError.pdf}
+    \caption{TEB en fonction du SNR pour la modulation BPSK}
     \label{fig:BPSK TEB SNR}
 \end{figure}
 
-\subsection{QPSK}
+\subsubsection{QPSK}
 
 \begin{figure}[H]
     \centering
@@ -41,12 +45,12 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\linewidth]{Captures/QPSK_TEBvsSNR.png}
-    \caption{Courbe de TEB vs SNR pour la modulation QPSK}
+    \includegraphics[width=0.9\linewidth]{Captures/QPSK_TEBvsSNR_WError.png}
+    \caption{TEB en fonction du SNR pour la modulation QPSK}
     \label{fig:QPSK TEB SNR}
 \end{figure}
 
-\subsection{16-QAM}
+\subsubsection{16-QAM}
 
 \begin{figure}[H]
     \centering
@@ -64,8 +68,283 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\linewidth]{Captures/16QAM_TEBvsSNR.png}
-    \caption{Cleourbe de TEB vs SNR pour la modulation 16-QAM}
+    \includegraphics[width=0.9\linewidth]{Captures/16QAM_TEBvsSNR_WError.png}
+    \caption{TEB en fonction du SNR pour la modulation 16-QAM}
     \label{fig:16QAM TEB SNR}
 \end{figure}
 
+\subsection{Influence du bruit sur la densité spectrale de puissance}
+On constate que l'ajout de bruit dans la chaîne augmente le plancher de bruit sur l'ensemble de la bande fréquentielle.
+
+\subsection{Influence du bruit sur les constellations et les distances de décision}
+L'ajout de bruit provoque une dispersion des points reçus autour des symboles idéaux de la constellation. À énergie par symbole identique, plus les symboles idéaux sont proches, plus la probabilité que le bruit provoque le franchissement d'une frontière de décision est importante. Certaines modulations sont donc plus sensibles au bruit que d'autres.
+
+\subsection{Méthodologie de mesure du TEB}
+Pour évaluer l'impact du bruit sur les différentes modulations, nous mesurons l'évolution du TEB en fonction du SNR. Cette comparaison permet de quantifier leur robustesse au bruit dans les conditions de simulation retenues. Nous avons créé un script MATLAB qui automatise ces mesures. Le script sera fourni en annexe.
+
+\subsection{Analyse des courbes de TEB en fonction du SNR}
+Pour un TEB cible de \(10^{-3}\), la BPSK nécessite un SNR inférieur à celui de la QPSK, qui nécessite elle-même un SNR inférieur à celui de la 16-QAM. Dans les conditions étudiées, ce seuil est atteint pour un SNR de \(3{,}74\ \mathrm{dB}\) en BPSK, de \(6{,}77\ \mathrm{dB}\) en QPSK et de \(13{,}50\ \mathrm{dB}\) en 16-QAM, conformément aux valeurs du tableau de comparaison ci-dessous.
+\subsection{Comparaison des résultats théoriques et expérimentaux}
+
+Nous avons choisi un TEB de \(10^{-3}\), car cette valeur correspond en moyenne à une erreur de transmission pour \num{1000} bits transmis. Elle permet de déterminer le rapport signal sur bruit nécessaire pour garantir un même niveau de qualité de transmission pour chacune des modulations étudiées.
+
+
+\subsubsection{Relation entre le SNR et le rapport \(E_b/N_0\)}
+
+Les expressions théoriques du taux d'erreur binaire sont généralement définies en fonction du rapport entre l'énergie par bit \(E_b\) et la densité spectrale de puissance du bruit \(N_0\).
+
+L'énergie moyenne par bit s'exprime en fonction de la puissance moyenne du signal \(P_s\) et du débit binaire \(R_b\) :
+\[
+E_b=P_sT_b=\frac{P_s}{R_b}
+\]
+Dans le cadre d'une transmission sur porteuse réelle, la densité spectrale bilatérale du bruit blanc gaussien est égale à \(N_0/2\).
+
+La puissance du bruit sur l'ensemble de la bande fréquentielle échantillonnée est donc donnée par :
+\[
+P_n=\int_{-F_e/2}^{F_e/2}\frac{N_0}{2}\,df
+\]
+\[
+P_n=\frac{N_0F_e}{2}
+\]
+Or, le rapport signal sur bruit est défini par :
+\[
+SNR=\frac{P_s}{P_n}
+\]
+En combinant les expressions précédentes, on obtient :
+\[
+\frac{E_b}{N_0}
+=\frac{P_s}{R_b}\times\frac{F_e}{2P_n}
+\]
+\[
+\boxed{\frac{E_b}{N_0}=SNR\times\frac{F_e}{2R_b}}
+\]
+La fréquence d'échantillonnage et le débit binaire étant respectivement définis par :
+\[
+F_e=N_{\mathrm{sps}}R_s
+\]
+\[
+R_b=R_s\log_2(M)
+\]
+Il vient :
+\[
+\boxed{\frac{E_b}{N_0}
+=SNR\times\frac{N_{\mathrm{sps}}}{2\log_2(M)}}
+\]
+avec :
+\begin{itemize}
+    \item \(M\), l'ordre de modulation ;
+    \item \(N_{\mathrm{sps}}\), le nombre d'échantillons par symbole ;
+    \item \(R_s\), le débit symbole ;
+    \item \(R_b\), le débit binaire ;
+    \item \(F_e\), la fréquence d'échantillonnage.
+\end{itemize}
+En exprimant cette relation en décibels et en isolant le SNR, on obtient :
+\[
+\boxed{
+SNR_{\mathrm{dB}}=
+\left(\frac{E_b}{N_0}\right)_{\mathrm{dB}}
+-10\log_{10}\left(\frac{N_{\mathrm{sps}}}{2\log_2(M)}\right)
+}
+\]
+Cette expression permet de déterminer le SNR théorique nécessaire à partir du rapport \(E_b/N_0\) associé à un TEB donné.
+
+\subsubsection{Application à la modulation BPSK}
+Pour une modulation BPSK avec détection cohérente dans un canal AWGN, le taux d'erreur binaire théorique est donné par :
+\[
+TEB_{\mathrm{BPSK}}=
+\frac{1}{2}\operatorname{erfc}
+\left(\sqrt{\frac{E_b}{N_0}}\right)
+\]
+En fixant le TEB à \(10^{-3}\) :
+\[
+10^{-3}=\frac{1}{2}\operatorname{erfc}
+\left(\sqrt{\frac{E_b}{N_0}}\right)
+\]
+L'utilisation de la fonction d'erreur complémentaire inverse permet d'isoler le rapport \(E_b/N_0\).
+\[
+\operatorname{erfc}^{-1}(2\times10^{-3})
+=\sqrt{\frac{E_b}{N_0}}
+\]
+\[
+\frac{E_b}{N_0}
+=\left[\operatorname{erfc}^{-1}(2\times10^{-3})\right]^2
+\]
+Application numérique :
+\[
+\frac{E_b}{N_0}\approx4,775
+\]
+En décibels :
+\[
+\left(\frac{E_b}{N_0}\right)_{\mathrm{dB}}
+=10\log_{10}(4,775)
+\]
+\[
+\boxed{\left(\frac{E_b}{N_0}\right)_{\mathrm{dB}}=6,79\ \text{dB}}
+\]
+La BPSK transporte un bit par symbole, avec un facteur de suréchantillonnage de huit.
+\[
+SNR_{\mathrm{BPSK}}
+=6,79-10\log_{10}\left(\frac{8}{2\times1}\right)
+\]
+\[
+SNR_{\mathrm{BPSK}}=6,79-6,02
+\]
+\[
+\boxed{SNR_{\mathrm{BPSK}}=0,77\ \text{dB}}
+\]
+
+\subsubsection{Application à la modulation QPSK}
+Dans le cas d'une modulation QPSK avec codage de Gray et détection cohérente, l'expression du TEB en fonction du rapport \(E_b/N_0\) est identique à celle de la BPSK.
+\[
+TEB_{\mathrm{QPSK}}=
+\frac{1}{2}\operatorname{erfc}
+\left(\sqrt{\frac{E_b}{N_0}}\right)
+\]
+Pour un TEB de \(10^{-3}\), on retrouve donc :
+\[
+\left(\frac{E_b}{N_0}\right)_{\mathrm{dB}}=6,79\ \text{dB}
+\]
+Cependant, la QPSK transporte deux bits par symbole. La relation entre le SNR et le rapport \(E_b/N_0\) devient :
+\[
+SNR_{\mathrm{QPSK}}
+=6,79-10\log_{10}\left(\frac{8}{2\times2}\right)
+\]
+\[
+SNR_{\mathrm{QPSK}}=6,79-3,01
+\]
+\[
+\boxed{SNR_{\mathrm{QPSK}}=3,78\ \text{dB}}
+\]
+
+\subsubsection{Application à la modulation 16-QAM}
+Pour une modulation 16-QAM carrée avec codage de Gray, une approximation du taux d'erreur binaire, suffisamment précise au voisinage du seuil étudié, est donnée par :
+\[
+TEB_{\mathrm{16QAM}}\approx
+\frac{3}{8}\operatorname{erfc}
+\left(\sqrt{\frac{2}{5}\frac{E_b}{N_0}}\right)
+\]
+En fixant le TEB à \(10^{-3}\) :
+\[
+10^{-3}\approx\frac{3}{8}\operatorname{erfc}
+\left(\sqrt{\frac{2}{5}\frac{E_b}{N_0}}\right)
+\]
+On isole le rapport \(E_b/N_0\) :
+\[
+\operatorname{erfc}^{-1}
+\left(\frac{8}{3}\times10^{-3}\right)
+\approx\sqrt{\frac{2}{5}\frac{E_b}{N_0}}
+\]
+\[
+\frac{E_b}{N_0}\approx
+\frac{5}{2}
+\left[\operatorname{erfc}^{-1}
+\left(\frac{8}{3}\times10^{-3}\right)\right]^2
+\]
+Application numérique :
+\[
+\frac{E_b}{N_0}\approx11,28
+\]
+En décibels :
+\[
+\boxed{\left(\frac{E_b}{N_0}\right)_{\mathrm{dB}}
+\approx10,52\ \text{dB}}
+\]
+La 16-QAM transporte quatre bits par symbole. On obtient donc :
+\[
+SNR_{\mathrm{16QAM}}
+=10,52-10\log_{10}\left(\frac{8}{2\times4}\right)
+\]
+\[
+SNR_{\mathrm{16QAM}}=10,52-10\log_{10}(1)
+\]
+\[
+\boxed{SNR_{\mathrm{16QAM}}\approx10,52\ \text{dB}}
+\]
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comparaison des SNR expérimentaux et théoriques pour un TEB fixé à \(10^{-3}\), selon la modulation.}
+  \label{tab:snr_comparaison}
+  \begin{tabular}{
+    l
+    S[table-format=2.2]
+    S[table-format=2.2]
+    S[table-format=1.2]
+  }
+    \toprule
+    {Modulation} & {SNR expérimental} & {SNR théorique} & {Écart} \\
+    {}           & {(dB)}             & {(dB)}          & {(dB)}  \\
+    \midrule
+    BPSK   &  3.74 &  0.77 & 2.97 \\
+    QPSK   &  6.77 &  3.78 & 2.99 \\
+    16-QAM & 13.50 & 10.52 & 2.98 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+On mesure un écart d'environ \(3\ \mathrm{dB}\) entre les valeurs théoriques et les données expérimentales. Ce décalage suggère une erreur de configuration dans la chaîne.
+
+\subsubsection{Origine du décalage}
+La puissance moyenne du signal en sortie du filtre de mise en forme est égale à :
+\[
+P_{\mathrm{BB}}=\frac{1}{8}=0,125\ \text{W}
+\]
+Cependant, la transposition en fréquence du signal par une porteuse sinusoïdale d'amplitude \(1\ \mathrm{V}\) modifie sa puissance moyenne.
+
+En considérant le cas de la BPSK :
+\[
+s(t)=m(t)\cos(2\pi f_ct)
+\]
+La puissance moyenne du signal modulé est donnée, dans les conditions de transposition retenues, par :
+\[
+P_s=P_{\mathrm{BB}}\overline{\cos^2(2\pi f_ct)}
+\]
+Or :
+\[
+\overline{\cos^2(2\pi f_ct)}=\frac{1}{2}
+\]
+Il vient donc :
+\[
+P_s=\frac{P_{\mathrm{BB}}}{2}
+\]
+\[
+\boxed{P_s=0,0625\ \text{W}}
+\]
+
+Si l'on calcule le décalage théorique associé à cette erreur de paramétrage, on obtient :
+\[
+\Delta SNR=10\log_{10}
+\left(\frac{P_{\mathrm{configurée}}}{P_{\mathrm{réelle}}}\right)
+\]
+\[
+\Delta SNR=10\log_{10}
+\left(\frac{0,125}{0,0625}\right)
+\]
+\[
+\boxed{\Delta SNR=3,01\ \text{dB}}
+\]
+
+On retrouve ainsi l'écart d'environ \(3\ \mathrm{dB}\) observé entre la théorie et les données expérimentales.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Captures/BPSK_TEBvsSNR.pdf}
+    \caption{BPSK TEB vs SNR après correction}
+    \label{fig: BPSK TEBvsSNR Aft correction}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Captures/QPSK_TEBvsSNR.pdf}
+    \caption{QPSK TEB vs SNR après correction}
+    \label{fig:QPSK TEBvsSNR Aft correction}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Captures/16QAM_TEBvsSNR.pdf}
+    \caption{16-QAM TEB vs SNR après correction}
+    \label{fig:16QAM TEBvsSNR Aft correction}
+\end{figure}
+
+\subsection{Compromis entre efficacité spectrale et robustesse au bruit}
