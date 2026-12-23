@@ -1,8 +1,3 @@
-# Rapport du projet de télécommunications
-
-Rapport LaTeX de Léo Dupuy, Benoit Lavieville et Rémy Schaaf, sous la direction de Siqi Wang, à Polytech Sorbonne.
-
-Le rapport présente une chaîne de transmission TX/RX, l'effet des perturbations et la modélisation et la linéarisation d'un amplificateur.
 
 ## Organisation des fichiers
 
