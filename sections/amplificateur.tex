@@ -1,4 +1,157 @@
 \section{Modélisation et linéarisation de l'amplificateur}
 
 
+\subsection{Présentation des résultats}
+
+%================================BPSK===================================
+\subsubsection{BPSK}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{BPSK/BPSK - Bits et signaux temporels.pdf}
+    \caption{Signal temporel d'une modulation BPSK}
+    \label{fig:BPSK temporel}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{BPSK/Amplificateur seul — Entrée à -16.40 dBm.pdf}
+    \caption{Courbe AM/AM AM/PM de l'amplificateur pour une modulation BPSK}
+    \label{fig:BPSK AMP SEUL}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{BPSK/Amplificateur seul — entrée après prédistorsion.pdf}
+    \caption{Courbe AM/AM AM/PM de l'amplificateur apres prédistortion}
+    \label{fig:BPSK AMP PRé}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{BPSK/BPSK - Constellations avant et après DPD.pdf}
+    \caption{comparaison entre les constellation avant et après prédistortion }
+    \label{fig:BPSK CONST}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{BPSK/ACPR Performance.pdf}
+    \caption{mesure de la puissance sur les canaux adjacents après prédistortion}
+    \label{fig:BPSK ACPR}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{BPSK/Chaîne complète — prédistorsion et amplificateur.pdf}
+    \caption{Courbe comparative AM/AM AM/PM de l'amplificateur avant et apres prédistortion}
+    \label{fig:BPSK FULL}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{BPSK/Spectra Comparison.pdf}
+    \caption{mesure d'impacte de la prédistortion sur le DSP }
+    \label{fig:BPSK DSP}
+\end{figure}
+
+%===============================QPSK=================================
+\subsubsection{QPSK}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{QPSK/QPSK - Bits et signaux temporels.pdf}
+    \caption{Signal temporel d'une modulation BPSK}
+    \label{fig:QPSK temporel}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{QPSK/Amplificateur seul — Entrée à -16.64 dBm.pdf}
+    \caption{Courbe AM/AM AM/PM de l'amplificateur pour une modulation BPSK}
+    \label{fig:QPSK AMP SEUL}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{QPSK/QPSK — Amplificateur seul, entrée après prédistorsion.pdf}
+    \caption{Courbe AM/AM AM/PM de l'amplificateur apres prédistortion}
+    \label{fig:QPSK AMP Pré}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{QPSK/QPSK - Constellations avant et après DPD.pdf}
+    \caption{comparaison entre les constellation avant et après prédistortion }
+    \label{fig:QPSK CONST}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{QPSK/ACPR Performance.pdf}
+    \caption{mesure de la puissance sur les canaux adjacents après prédistortion}
+    \label{fig:QPSK ACPR}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{QPSK/QPSK — Chaîne complète, prédistorsion et amplificateur.pdf}
+    \caption{Courbe comparative AM/AM AM/PM de l'amplificateur avant et apres prédistortion}
+    \label{fig:QPSK FULL}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{QPSK/Spectre de sortie de l'amplificaateur.pdf}
+    \caption{mesure d'impacte de la prédistortion sur le DSP }
+    \label{fig:QPSK DSP}
+\end{figure}
+
+\subsubsection{16-QAM}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{16QAM/16-QAM - Bits et signaux temporels.pdf}
+    \caption{Signal temporel d'une modulation BPSK}
+    \label{fig:QAM temporel}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{16QAM/Amplificateur seul — Entrée à -18.05 dBm.pdf}
+    \caption{Courbe AM/AM AM/PM de l'amplificateur pour une modulation BPSK}
+    \label{fig:QAM SEUL}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{16QAM/16-QAM — Amplificateur seul, entrée après prédistorsion.pdf}
+    \caption{Courbe AM/AM AM/PM de l'amplificateur apres prédistortion}
+    \label{fig:QAM AMP Pré}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{16QAM/16-QAM - Constellations avant et après DPD.pdf}
+    \caption{comparaison entre les constellation avant et après prédistortion }
+    \label{fig:QAM CONST}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{16QAM/ACPR Performance.pdf}
+    \caption{mesure de la puissance sur les canaux adjacents après prédistortion}
+    \label{fig:QAM ACPR}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{16QAM/16-QAM — Chaîne complète, prédistorsion et amplificateur.pdf}
+    \caption{Courbe comparative AM/AM AM/PM de l'amplificateur avant et apres prédistortion}
+    \label{fig:QAM FULL}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{16QAM/Spectra Comparison.pdf}
+    \caption{mesure d'impacte de la prédistortion sur le DSP }
+    \label{fig:QAM DSP }
+\end{figure}
 

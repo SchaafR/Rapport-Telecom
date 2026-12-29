@@ -7,6 +7,8 @@
 \RequirePackage[section]{placeins}%Pour placement de section
 \RequirePackage[T1]{fontenc} %Quelques lettres qui sont pas inclus dans UTF-8
 \RequirePackage{mathtools} %Paquet pour des équations et symboles mathématiques
+\RequirePackage{amsfonts} %Alphabet mathématique, notamment \mathbb
+\RequirePackage{booktabs} %Filets des tableaux : \toprule, \midrule, \bottomrule
 \RequirePackage{siunitx} %Pour écrire avec la notation scientifique (Ex.: \num{2e+9})
 \RequirePackage{float} %Pour placement d'images
 \RequirePackage{graphicx} %Paquet pour insérer des images
