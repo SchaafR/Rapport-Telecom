@@ -1,0 +1,58 @@
+\clearpage
+\appendix
+\section{Annexe}
+\subsection{Automatisaton des mesures dans Simulink}
+\label{ann:teb-snr}
+
+Le script MATLAB ci-dessous fait varier le SNR du canal AWGN de \(-10\) à \(20\,\mathrm{dB}\) par pas de \(1\,\mathrm{dB}\). Pour chaque valeur, il simule le modèle Simulink actif pendant \(10\,\mathrm{s}\) et relève la dernière valeur du TEB enregistrée dans \texttt{teb\_log}.
+
+Le modèle doit utiliser la variable \texttt{snrDb} pour régler le SNR du canal. Le titre du graphique correspond ici à la BPSK. Pour la QPSK et la 16-QAM, il suffit de sélectionner le modèle correspondant et d'adapter ce titre.
+
+\begin{lstlisting}[
+    language=Matlab,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\bfseries\color{blue!55!black},
+    commentstyle=\color{green!35!black},
+    stringstyle=\color{red!55!black},
+    numbers=left,
+    numberstyle=\scriptsize\color{black!55},
+    numbersep=8pt,
+    xleftmargin=2em,
+    frame=single,
+    framesep=6pt,
+    rulecolor=\color{black!25},
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    upquote=true,
+    breaklines=true,
+    literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {—}{{\textemdash}}1
+]
+modele = bdroot;              % Modèle Simulink actuellement sélectionné
+snrValeurs = -10:1:20;         % SNR du canal, en dB
+teb = zeros(size(snrValeurs));
+
+for k = 1:numel(snrValeurs)
+    entree = Simulink.SimulationInput(modele);
+    entree = entree.setVariable('snrDb', snrValeurs(k));
+    entree = entree.setModelParameter('StopTime', '10');
+
+    sortie = sim(entree);
+    valeurs = sortie.get('teb_log');
+    teb(k) = valeurs(end);
+
+    fprintf('SNR = %5.1f dB : TEB = %.3e\n', ...
+            snrValeurs(k), teb(k));
+end
+
+% Un TEB nul ne peut pas être représenté sur une échelle logarithmique.
+pointsValides = teb > 0;
+
+figure;
+semilogy(snrValeurs(pointsValides), teb(pointsValides), ...
+         'o-', 'LineWidth', 1.5);
+grid on;
+xlabel('SNR du canal AWGN (dB)');
+ylabel('TEB');
+title('BPSK — 8 échantillons par symbole');
+\end{lstlisting}

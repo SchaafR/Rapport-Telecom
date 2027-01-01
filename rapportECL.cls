@@ -25,6 +25,10 @@
 \RequirePackage[hidelinks]{hyperref}%Paquet pour insérer légendes dans des sous-figures comme Figure 1a, 1b
 \RequirePackage[left=2.5cm,right=2.5cm,top=2cm,bottom=3.5cm]{geometry} %Configuration de la page
 
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+% Dans le document : \input{sections/shematDPD}
+
 
 %-------------------- Informations sur le rapport ----------------------
 

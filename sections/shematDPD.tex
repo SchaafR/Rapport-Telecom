@@ -1,0 +1,28 @@
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+    >={Stealth}, thick, node distance=9mm,
+    bloc/.style={draw=blue!50!black, fill=blue!6, rounded corners=3pt,
+                 minimum height=11mm, inner xsep=3mm, align=center}]
+    \node[bloc] (sig) {Signal modulé};
+    \node[bloc, right=of sig] (dpd) {DPD (GMP)};
+    \node[bloc, right=14mm of dpd] (pa) {Amplificateur PA};
+    \node[bloc, right=of pa] (out) {Signal de sortie};
+    \node[bloc, below right=8mm and 5mm of out] (ls) {Identification inverse (LS)};
+
+    \draw[->] (sig) -- (dpd);
+    \draw[->] (dpd) -- (pa);
+    \draw[->] (pa) -- (out);
+    \draw[->] (out.east) -| (ls.north);
+    % entrée du PA vers l'identification
+    \draw[->] ([xshift=7mm]dpd.east) |- (ls.west);
+    \fill ([xshift=7mm]dpd.east) circle (1.5pt);
+    % mise à jour des coefficients
+    \draw[->, dashed] (ls.south) -- ++(0,-7mm) -|
+      node[pos=0.25, fill=white] {Mise à jour des coefficients} (dpd.south);
+  \end{tikzpicture}}
+  \caption{Prédistorsion numérique (DPD) avec identification inverse.}
+  \label{fig:dpd}
+\end{figure}

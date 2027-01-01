@@ -80,7 +80,7 @@ On constate que l'ajout de bruit dans la chaîne augmente le plancher de bruit s
 L'ajout de bruit provoque une dispersion des points reçus autour des symboles idéaux de la constellation. À énergie par symbole identique, plus les symboles idéaux sont proches, plus la probabilité que le bruit provoque le franchissement d'une frontière de décision est importante. Certaines modulations sont donc plus sensibles au bruit que d'autres.
 
 \subsection{Méthodologie de mesure du TEB}
-Pour évaluer l'impact du bruit sur les différentes modulations, nous mesurons l'évolution du TEB en fonction du SNR. Cette comparaison permet de quantifier leur robustesse au bruit dans les conditions de simulation retenues. Nous avons créé un script MATLAB qui automatise ces mesures. Le script sera fourni en annexe.
+Pour évaluer l'impact du bruit sur les différentes modulations, nous mesurons l'évolution du TEB en fonction du SNR. Cette comparaison permet de quantifier leur robustesse au bruit dans les conditions de simulation retenues. Le script MATLAB présenté en annexe~\ref{ann:teb-snr} automatise ces mesures.
 
 \subsection{Analyse des courbes de TEB en fonction du SNR}
 Pour un TEB cible de \(10^{-3}\), la BPSK nécessite un SNR inférieur à celui de la QPSK, qui nécessite elle-même un SNR inférieur à celui de la 16-QAM. Dans les conditions étudiées, ce seuil est atteint pour un SNR de \(3{,}74\ \mathrm{dB}\) en BPSK, de \(6{,}77\ \mathrm{dB}\) en QPSK et de \(13{,}50\ \mathrm{dB}\) en 16-QAM, conformément aux valeurs du tableau de comparaison ci-dessous.
@@ -348,3 +348,37 @@ On retrouve ainsi l'écart d'environ \(3\ \mathrm{dB}\) observé entre la théor
 \end{figure}
 
 \subsection{Compromis entre efficacité spectrale et robustesse au bruit}
+
+
+À débit binaire constant, passer de la BPSK à la QPSK puis de la QPSK à la 16-QAM divise chaque fois par deux la largeur de bande théorique. Ces deux gains sont identiques sur le plan spectral, mais leur coût en énergie par bit diffère.
+
+L'efficacité spectrale \(\eta\) mesure le débit binaire transmis par unité de bande occupée. Pour les trois chaînes sans codage de canal, la mise en forme en racine de cosinus surélevé conduit à
+\[
+    \eta = \frac{R_b}{B}
+         = \frac{R_s\log_2(M)}{(1+\alpha)R_s}
+         = \frac{\log_2(M)}{1+\alpha}.
+\]
+Le tableau~\ref{tab:compromis_spectral} rassemble les résultats pour \(R_b = 100\,\mathrm{kbit/s}\) et \(\alpha = 0{,}35\). La dernière colonne indique le rapport \(E_b/N_0\) théorique requis pour atteindre un TEB de \(10^{-3}\) en canal AWGN.
+
+\begin{table}[H]
+    \centering
+    \caption{Occupation spectrale et énergie par bit requise à débit et TEB fixés.}
+    \label{tab:compromis_spectral}
+    \begin{tabular}{lrrrr}
+        \toprule
+        Modulation & Bits par symbole & \(B\) (kHz) & \(\eta\) (bit/s/Hz) & \(E_b/N_0\) (dB) \\
+        \midrule
+        BPSK   & 1 & \(135\)     & \(0{,}74\) & \(6{,}79\) \\
+        QPSK   & 2 & \(67{,}5\)  & \(1{,}48\) & \(6{,}79\) \\
+        16-QAM & 4 & \(33{,}75\) & \(2{,}96\) & \(10{,}52\) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Pour comparer les seuils de SNR du tableau~\ref{tab:snr_comparaison}, nous raisonnons par différences. Le décalage de calibration commun aux trois modulations s'annule ainsi dans la comparaison.
+
+Le passage de la BPSK à la QPSK permet d'économiser \(67{,}5\,\mathrm{kHz}\) sans augmenter l'énergie nécessaire par bit. En détection cohérente, les composantes en phase et en quadrature de la QPSK à codage de Gray se comportent comme deux voies BPSK orthogonales. À \(E_b/N_0\) identique, la probabilité d'erreur sur chaque bit reste donc la même. L'écart de \(3{,}03\,\mathrm{dB}\) entre les seuils de SNR de ces deux modulations s'explique par la bande sur laquelle le bruit est mesuré. Avec huit échantillons par symbole, la fréquence d'échantillonnage passe de \(800\) à \(400\,\mathrm{kHz}\). À densité spectrale de bruit constante, la puissance de bruit intégrée est alors divisée par deux, ce qui augmente le SNR de \(3{,}01\,\mathrm{dB}\).
+
+Le passage de la QPSK à la 16-QAM libère \(33{,}75\,\mathrm{kHz}\) supplémentaires. Cette fois, le seuil de SNR augmente de \(6{,}73\,\mathrm{dB}\). Une fois retranchés les \(3{,}01\,\mathrm{dB}\) liés à la nouvelle division par deux de la bande de bruit, il reste \(3{,}72\,\mathrm{dB}\), en accord avec l'écart théorique de \(3{,}73\,\mathrm{dB}\) en \(E_b/N_0\). À énergie par bit fixée, la distance minimale entre symboles voisins passe de \(2\sqrt{E_b}\) en QPSK à \(2\sqrt{2E_b/5}\) en 16-QAM. Le bruit peut donc plus facilement faire franchir une frontière de décision au symbole reçu.
+
+Avec \(70\,\mathrm{kHz}\) disponibles, par exemple, la BPSK occuperait trop de bande et la QPSK demanderait moins de puissance que la 16-QAM. Si cette bande est limitée à \(33{,}75\,\mathrm{kHz}\), seule la 16-QAM permet de maintenir les \(100\,\mathrm{kbit/s}\) visés. Comme \(P_s=E_b R_b\), elle requiert alors, à \(N_0\) et TEB fixés, une puissance reçue égale à \(10^{3{,}73/10}\simeq 2{,}36\) fois celle requise en QPSK.

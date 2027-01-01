@@ -1,7 +1,11 @@
 \section{Modélisation et linéarisation de l'amplificateur}
+\subsubsection{principe de prédistortion}
 
+La linéarisation de l’amplificateur de puissance est réalisée par une prédistorsion numérique (DPD) reposant sur un modèle polynomial généralisé à mémoire (GMP). Les coefficients du prédistorteur sont estimés par la méthode des moindres carrés (LS) dans une architecture d’apprentissage indirect (ILA). Cette approche permet de compenser les distorsions non linéaires AM/AM et AM/PM ainsi que les effets mémoire de l’amplificateur. L’identification est réalisée de manière itérative afin d’améliorer progressivement la linéarité de la chaîne de transmission.
 
-\subsection{Présentation des résultats}
+\input{sections/shematDPD}
+
+\subsection{Présentation des résultats pour les différentes modulations étudiées }
 
 %================================BPSK===================================
 \subsubsection{BPSK}
@@ -12,27 +16,36 @@
     \caption{Signal temporel d'une modulation BPSK}
     \label{fig:BPSK temporel}
 \end{figure}
-
+Cette figure présente les données binaires et l'allure temporelle du signal utilisé pour la modulation BPSK.
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\linewidth]{BPSK/Amplificateur seul — Entrée à -16.40 dBm.pdf}
-    \caption{Courbe AM/AM AM/PM de l'amplificateur pour une modulation BPSK}
+    \includegraphics[width=0.9\linewidth]{BPSK/Amplificateur seul — Entrée à -16.40 dBm.pdf}
+    \caption{CaractÃ©ristiques AM/AM et AM/PM de l'amplificateur pour une modulation BPSK}
     \label{fig:BPSK AMP SEUL}
 \end{figure}
+
+Les caractéristiques AM/AM et AM/PM décrivent respectivement l'évolution de l'amplitude de sortie et du déphasage introduit par l'amplificateur en fonction de l'amplitude d'entrée. Elles servent de référence pour évaluer la linéarisation. La compression correspond à une diminution du gain lorsque le niveau d'entrée augmente.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{BPSK/Amplificateur seul — entrée après prédistorsion.pdf}
-    \caption{Courbe AM/AM AM/PM de l'amplificateur apres prédistortion}
+    \caption{CaractÃ©ristiques AM/AM et AM/PM de l'amplificateur apres prédistortion}
     \label{fig:BPSK AMP PRé}
 \end{figure}
+
+Cette figure caractérise l'amplificateur lorsqu'il est alimenté par le signal prédistordu. La DPD ne modifie pas les caractéristiques physiques de l'amplificateur, elle adapte le signal d'entrée afin de rendre la reponse de l'ampli la plus linéaire possible. 
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{BPSK/BPSK - Constellations avant et après DPD.pdf}
-    \caption{comparaison entre les constellation avant et après prédistortion }
+    \caption{Comparaison des constellations avant et après prédistortion }
     \label{fig:BPSK CONST}
 \end{figure}
+
+La comparaison des constellations permet d'évaluer les distorsions avec et sans prédistorsion. 
+La DPD vise à réduire les erreurs d'amplitude et de phase dues aux non-linéarités.
+L'EVM (\textit{Error Vector Magnitude}) mesure l'écart quadratique moyen entre les symboles reçus et les symboles de référence. Une diminution de l'EVM traduit une meilleure fidélité de la modulation.
+.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{BPSK/ACPR Performance.pdf}
@@ -40,12 +53,12 @@
     \label{fig:BPSK ACPR}
 \end{figure}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{BPSK/Chaîne complète — prédistorsion et amplificateur.pdf}
-    \caption{Courbe comparative AM/AM AM/PM de l'amplificateur avant et apres prédistortion}
-    \label{fig:BPSK FULL}
-\end{figure}
+Cette figure présente l'évolution de l'ACPR (\textit{Adjacent Channel Power Ratio}), exprimé en dB, au cours des itérations. Pour chaque canal adjacent, ce rapport compare la puissance intégrée dans ce canal à celle du canal utile :
+\[
+\mathrm{ACPR}=10\log_{10}\left(\frac{P_{\mathrm{adjacent}}}{P_{\mathrm{utile}}}\right)\quad\text{en dB}.
+\]
+Une valeur plus négative indique une diminution relative des émissions dans le canal adjacent. L'apprentissage itératif vise à améliorer l'ACPR, cette métrique contribue à évaluer les émissions hors canal.
+Dans notre cas, après 4 itérations on gagne jusqu'à 10 dB.
 
 \begin{figure}[H]
     \centering
@@ -54,99 +67,151 @@
     \label{fig:BPSK DSP}
 \end{figure}
 
+La comparaison des densités spectrales permet de mettre en evidence deux choses :
+\begin{itemize}
+    \item La saturation de l'ampli engendre une augementation de la puissance sur les canaux adjancents engendré par des produits d’intermodulation
+    \item La prédistorsion permet de reduire significativement la puissance contenue dans les canaux adjacents, ici environs 15 dB/Hz.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{BPSK/Chaîne complète — prédistorsion et amplificateur.pdf}
+    \caption{Comparaison des caractÃ©ristiques AM/AM et AM/PM de l'amplificateur avant et aprÃ¨s prédistortion}
+    \label{fig:BPSK FULL}
+\end{figure}
+
+Cette figure compare les caractéristiques de la chaîne avec et sans prédistorsion. La linéarisation recherchée se traduit par une relation AM/AM plus proche d'une droite et un déphasage AM/PM moins dépendant de l'amplitude.
+Si on mesure approximativement les tentions de sorties on obtient: 
+19,5 V sans DPD et 21 V après DPD, à impédance identique :
+
+\[
+G=20\log_{10}\left(\frac{21}{19{,}5}\right)\approx \boxed{0{,}64\ \mathrm{dB}}
+\]
+
+Cela correspond à +16 \% en puissance crête.
+
 %===============================QPSK=================================
 \subsubsection{QPSK}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{QPSK/QPSK - Bits et signaux temporels.pdf}
-    \caption{Signal temporel d'une modulation BPSK}
+    \caption{Signal temporel d'une modulation QPSK}
     \label{fig:QPSK temporel}
 \end{figure}
+Cette figure présente les données binaires et l'allure temporelle du signal utilisé pour la modulation QPSK.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{QPSK/Amplificateur seul — Entrée à -16.64 dBm.pdf}
-    \caption{Courbe AM/AM AM/PM de l'amplificateur pour une modulation BPSK}
+    \caption{CaractÃ©ristiques AM/AM et AM/PM de l'amplificateur pour une modulation QPSK}
     \label{fig:QPSK AMP SEUL}
 \end{figure}
 
+Comme pour la modulation BPSK, les caractéristiques AM/AM et AM/PM décrivent l'évolution de l'amplitude de sortie et du déphasage  en fonction de l'amplitude d'entrée.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{QPSK/QPSK — Amplificateur seul, entrée après prédistorsion.pdf}
-    \caption{Courbe AM/AM AM/PM de l'amplificateur apres prédistortion}
+    \caption{CaractÃ©ristiques AM/AM et AM/PM de l'amplificateur apres prédistortion}
     \label{fig:QPSK AMP Pré}
 \end{figure}
+
+Cette figure caractérise l'amplificateur lorsqu'il est alimenté par le signal QPSK prédistordu.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{QPSK/QPSK - Constellations avant et après DPD.pdf}
-    \caption{comparaison entre les constellation avant et après prédistortion }
+    \caption{Comparaison des constellations avant et après prédistortion }
     \label{fig:QPSK CONST}
 \end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{QPSK/EVM Performance.pdf}
+    \caption{Comparaison des constellations avant et après prédistortion }
+    \label{fig:QPSK EVM}
+\end{figure}
+Comme dit plustôt l'EVM mesure la fidélité de la modulation. Ici après une seule itération on résuit de 3\% le niveau d'érreur
+ 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{QPSK/ACPR Performance.pdf}
     \caption{mesure de la puissance sur les canaux adjacents après prédistortion}
     \label{fig:QPSK ACPR}
 \end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{QPSK/QPSK — Chaîne complète, prédistorsion et amplificateur.pdf}
-    \caption{Courbe comparative AM/AM AM/PM de l'amplificateur avant et apres prédistortion}
-    \label{fig:QPSK FULL}
-\end{figure}
-
+Pour la modulation QPSK l'ago de DPD permet de reduire d'envions 3 dB le niveau des canaux adjacents
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{QPSK/Spectre de sortie de l'amplificaateur.pdf}
     \caption{mesure d'impacte de la prédistortion sur le DSP }
     \label{fig:QPSK DSP}
 \end{figure}
+Comme dit plustôt on observe une reduction de la puissance contenue dans les canaux adjancents 
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{QPSK/QPSK — Chaîne complète, prédistorsion et amplificateur.pdf}
+    \caption{Comparaison des caractÃ©ristiques AM/AM et AM/PM de l'amplificateur avant et aprÃ¨s prédistortion}
+    \label{fig:QPSK FULL}
+\end{figure}
+Cette figure compare les caractéristiques de la chaîne avec et sans prédistorsion.
+En mesurant approximativement les tentions de sorties on obtient 18 V avant DPD et 20,5 V après DPD.
+Le gain en tension est :
+
+\[ 
+G_V=\frac{20{,}5}{18}\approx\boxed{1{,}139} \approx\boxed{1,13 dB}
+\]
+
+Soit une augmentation de 13,9 \% de puissance crête.
+%=======================================16-QAM=============================================
 \subsubsection{16-QAM}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{16-QAM/16-QAM - Bits et signaux temporels.pdf}
-    \caption{Signal temporel d'une modulation BPSK}
+    \caption{Signal temporel d'une modulation 16-QAM}
     \label{fig:QAM temporel}
 \end{figure}
+Cette figure présente les données binaires et l'allure temporelle du signal utilisé pour la modulation 16-QAM.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{16-QAM/Amplificateur seul — Entrée à -18.05 dBm.pdf}
-    \caption{Courbe AM/AM AM/PM de l'amplificateur pour une modulation BPSK}
+    \caption{CaractÃ©ristiques AM/AM et AM/PM de l'amplificateur pour une modulation 16-QAM}
     \label{fig:QAM SEUL}
 \end{figure}
+Comme pour les modulations BPSK et QPSK on présente ici les caractéristiques AM/AM et AM/PM de l'amplificateur pour une modulation 16-QAM.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{16-QAM/16-QAM — Amplificateur seul, entrée après prédistorsion.pdf}
-    \caption{Courbe AM/AM AM/PM de l'amplificateur apres prédistortion}
+    \caption{CaractÃ©ristiques AM/AM et AM/PM de l'amplificateur apres prédistortion}
     \label{fig:QAM AMP Pré}
 \end{figure}
+Cette figure caractérise l'amplificateur lorsqu'il est alimenté par le signal 16-QAM prédistordu.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{16-QAM/16-QAM - Constellations avant et après DPD.pdf}
-    \caption{comparaison entre les constellation avant et après prédistortion }
+    \caption{Comparaison des constellations avant et après prédistortion }
     \label{fig:QAM CONST}
 \end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{16-QAM/EVM Performance.pdf}
+    \caption{Comparaison des constellations avant et après prédistortion }
+    \label{fig:QAM EVM}
+\end{figure}
+Comme dit plustôt l'EVM mesure la fidélité de la modulation. Ici après une seule itération on résuit de 2.5\% le niveau d'érreur
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{16-QAM/ACPR Performance.pdf}
     \caption{mesure de la puissance sur les canaux adjacents après prédistortion}
     \label{fig:QAM ACPR}
 \end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{16-QAM/16-QAM — Chaîne complète, prédistorsion et amplificateur.pdf}
-    \caption{Courbe comparative AM/AM AM/PM de l'amplificateur avant et apres prédistortion}
-    \label{fig:QAM FULL}
-\end{figure}
+Pour la modulation 16-QAM, l'algo de DPD permet de réduire d'environ 6 dB la puissance des ACPR.
 
 \begin{figure}[H]
     \centering
@@ -154,4 +219,21 @@
     \caption{mesure d'impacte de la prédistortion sur le DSP }
     \label{fig:QAM DSP }
 \end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{16-QAM/16-QAM — Chaîne complète, prédistorsion et amplificateur.pdf}
+    \caption{Comparaison des caractÃ©ristiques AM/AM et AM/PM de l'amplificateur avant et aprÃ¨s prédistortion}
+    \label{fig:QAM FULL}
+\end{figure}
+
+Cette figure compare les caractéristiques de la chaîne avec et sans prédistorsion.
+En mesurant approximativement les tentions de sorties on obtient 18 V avant DPD et 20,5 V après DPD.
+Le gain en tension est :
+
+\[ 
+G_V=\frac{18{,}5}{17{,}5}\approx\boxed{1{,}05} \approx\boxed{0,48 dB}
+\]
+
+Soit une augmentation de 11.76 \% de puissance crête.
 
